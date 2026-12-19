@@ -1,0 +1,669 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Planning repas — week-end de Noël</title>
+<style>
+:root{--bg:#f7f1e6;--card:#fffdf8;--ink:#2a2420;--muted:#6f6357;--accent:#b5232c;--line:#e4d3b4;--soft:#eaf2e7;--green:#1d5b3a;--gold:#d6a632}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:linear-gradient(#f7f1e6,#f1e6d2);min-height:100vh;color:var(--ink);line-height:1.45}
+main{position:relative;z-index:1;max-width:1000px;margin:0 auto;padding:22px 16px 48px}
+h1,h2,h3{font-family:Georgia,"Times New Roman",serif;color:var(--green);margin:0}
+h1{color:var(--accent);font-size:1.75rem;margin:0 0 2px}
+h2{font-size:1.15rem;margin:0 0 6px}
+h3{font-size:1rem;margin:0 0 8px}
+.sub{color:var(--muted);margin:0 0 10px}
+.hint-h{color:var(--muted);font-size:.87rem;margin:0 0 12px}
+.when{font-size:.85rem;color:var(--muted)}
+.lbl{display:block;font-size:.8rem;color:var(--muted);margin-bottom:4px}
+.card{background:var(--card);border:1px solid var(--line);border-top:3px solid var(--green);border-radius:12px;padding:16px;margin-bottom:14px}
+.who{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:10px;font-size:.95rem}
+.nav{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+input[type=text],input[type=number]{font:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--ink);min-width:0}
+input[type=text]:focus,input[type=number]:focus{outline:2px solid #d9b8a8;border-color:var(--accent)}
+input.sm{width:90px}
+input.wide{width:100%}
+button{font:inherit;cursor:pointer}
+button.main{padding:10px 16px;border-radius:8px;border:0;background:var(--green);color:#fff}
+button.ghost{background:transparent;color:var(--green);border:1px solid var(--green);padding:6px 10px;font-size:.85rem;border-radius:8px}
+button.nav-b{background:#fff;color:var(--ink);border:1px solid var(--line);padding:8px 12px;border-radius:8px}
+button.nav-b.on,.tabs button.on,.steps span.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+button.link{background:none;border:0;color:var(--accent);padding:0;text-decoration:underline}
+button:disabled{opacity:.5;cursor:not-allowed}
+button.res{display:block;width:100%;text-align:left;background:#fff;border:1px solid var(--line);border-radius:8px;padding:7px 10px;color:var(--ink);margin-bottom:4px}
+button.res:hover{border-color:var(--accent)}
+button.freebtn{width:100%;text-align:left;background:#fff;border:1px dashed var(--accent);color:var(--accent);border-radius:8px;padding:9px 10px;margin-top:6px}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.tabs button{background:#fff;border:1px solid var(--line);border-radius:8px;padding:7px 12px}
+.results{max-height:340px;overflow:auto;margin-top:8px;padding-right:4px}
+.steps{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px;font-size:.85rem}
+.steps span{padding:4px 10px;border-radius:99px;background:var(--soft);color:var(--muted)}
+.banner{background:#fbeeea;border:1px solid #e8c4b8;color:#7a2a20;padding:10px 12px;border-radius:10px;margin-bottom:12px;font-size:.92rem}
+.ok-b{background:#eef6f0;border-color:#bcd9c3;color:#245432}
+.grid-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px}
+.homecard{display:flex;flex-direction:column;gap:8px}
+.homecard p{margin:0;color:var(--muted);font-size:.92rem}
+.people-pick{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.people-pick button{background:#fff;border:1px solid var(--line);border-radius:10px;padding:14px;font-size:1rem;color:var(--ink)}
+.people-pick button:hover{border-color:var(--accent)}
+.plan{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:760px){.plan,.two{grid-template-columns:1fr}}
+.crow{display:grid;grid-template-columns:90px 1fr;gap:10px;align-items:start;padding:8px 0;border-top:1px solid var(--line)}
+.crow:first-of-type{border-top:0}
+.ck{font-weight:600;color:var(--accent);font-size:.9rem}
+.taken b{font-size:.98rem}
+.taken .who-b{font-size:.82rem;color:var(--muted)}
+.free{color:var(--muted);font-size:.9rem}
+.tag{display:inline-block;font-size:.75rem;background:var(--soft);padding:1px 8px;border-radius:99px;color:var(--accent);margin-left:6px}
+.slotrow{display:grid;grid-template-columns:200px 1fr;gap:10px;align-items:center;padding:9px 0;border-top:1px solid var(--line)}
+.slotrow:first-child{border-top:0}
+@media(max-width:620px){.slotrow{grid-template-columns:1fr}}
+.irow{display:grid;grid-template-columns:70px 90px 1fr 34px;gap:6px;margin-bottom:6px}
+.irow input{padding:6px 8px;font-size:.9rem}
+.irow button{background:transparent;color:var(--muted);border:1px solid var(--line);border-radius:8px}
+@media(max-width:520px){.irow{grid-template-columns:60px 70px 1fr 30px}}
+.row2{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end;margin:6px 0 10px}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.addfree{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.addfree input.wide{flex:1;min-width:140px}
+.rayon{font-size:.72rem;text-transform:uppercase;letter-spacing:.05em;color:var(--accent);margin:12px 0 4px}
+.mrow{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:6px 0;border-bottom:1px solid var(--line);cursor:pointer}
+.mrow .nm{flex:1;min-width:160px}
+.mrow.ok .nm{text-decoration:line-through;color:var(--muted)}
+.mrow .src{font-size:.78rem;color:var(--muted)}
+.mrow input.qin{width:130px;padding:4px 6px;font-size:.85rem;border:1px dashed var(--accent);border-radius:6px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+ul.plain{margin:4px 0 0;padding-left:18px;font-size:.9rem}
+ul.plain li{margin:2px 0}
+a.rlink{color:var(--accent);font-size:.85rem}
+.xhead{display:flex;align-items:center;gap:12px}
+.tree{width:46px;height:56px;flex:none;transform-origin:50% 100%;animation:sway 6s ease-in-out infinite}
+@keyframes sway{0%,100%{transform:rotate(-1.5deg)}50%{transform:rotate(1.5deg)}}
+.garland{position:relative;height:34px;margin:0 -16px 12px}
+.garland::before{content:"";position:absolute;left:0;right:0;top:8px;height:2px;background:#6b5a3e}
+.bulb{position:absolute;top:10px;width:10px;height:14px;border-radius:50% 50% 50% 50%/40% 40% 60% 60%;animation:twinkle 1.8s ease-in-out infinite}
+@keyframes twinkle{0%,100%{opacity:.35;filter:brightness(.8)}50%{opacity:1;filter:brightness(1.25)}}
+#snow{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:0}
+.flake{position:absolute;top:-20px;color:#fff;text-shadow:0 0 3px rgba(60,40,20,.35);animation:fall linear infinite}
+@keyframes fall{to{transform:translateY(110vh)}}
+@media (prefers-reduced-motion:reduce){.bulb,.tree,.flake{animation:none}}
+</style>
+</head>
+<body>
+<div id="snow" aria-hidden="true"></div>
+<main>
+<div class="garland" id="garland" aria-hidden="true"></div>
+<div class="xhead"><svg class="tree" viewBox="0 0 46 56" aria-hidden="true"><rect x="20" y="46" width="6" height="8" fill="#6b4a2b"/><polygon points="23,2 36,20 30,20 40,34 33,34 44,48 2,48 13,34 6,34 16,20 10,20" fill="#1d5b3a"/><circle cx="23" cy="2" r="2.5" fill="#d6a632"/><circle cx="18" cy="26" r="2" fill="#d7263d"/><circle cx="30" cy="38" r="2" fill="#f4b400"/><circle cx="14" cy="41" r="2" fill="#3a7bd5"/><circle cx="34" cy="26" r="2" fill="#e96f92"/></svg><div><h1>Week-end de Noël — planning des repas</h1></div></div>
+<p class="sub">Du jeudi 24 au dimanche 27 décembre · 7 personnes</p>
+<div class="who" id="who"></div>
+<div class="nav" id="nav"></div>
+<div id="dbnote"></div>
+<div id="view"></div>
+</main>
+
+<script>
+const $ = i => document.getElementById(i);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
+const norm = s => String(s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
+const num = s => parseFloat(String(s).replace(',', '.'));
+const fmt = x => String(Math.round(x * 100) / 100).replace('.', ',');
+const clone = o => JSON.parse(JSON.stringify(o));
+
+const PEOPLE = ['Gilles','Béatrice','Nolwenn','Maxime','Dina','Margaux','Benjamin'];
+const SLOTS = [1,2,3,4,5,6];
+const COURSES = ['entree','plat','dessert'];
+const LABEL = {entree:'Entrée', plat:'Plat', dessert:'Dessert'};
+const NAMES = {1:'Jeudi 24 déc. — dîner',2:'Vendredi 25 déc. — déjeuner',3:'Vendredi 25 déc. — dîner',4:'Samedi 26 déc. — déjeuner',5:'Samedi 26 déc. — dîner',6:'Dimanche 27 déc. — déjeuner'};
+const SHORT = {1:'jeudi 24 dîner',2:'vendredi 25 déjeuner',3:'vendredi 25 dîner',4:'samedi 26 déjeuner',5:'samedi 26 dîner',6:'dimanche 27 déjeuner'};
+const WHEN = {1:'Réveillon',2:'Jour de Noël',6:'Dernier repas'};
+const NAV = [['home','Accueil'],['propose','Proposer une recette'],['planning','Planning'],['list','Ma liste de courses']];
+
+// Base de recettes. Format : [identifiant, type, nom, mots-clés, ingrédients pour 7 personnes]
+// Ingrédients : "quantité|unité|ingrédient", séparés par ";"
+const RAW = [
+  ["huitres","entree","Huîtres fraîches au citron et à l'échalote","fruits de mer huîtres marin iode froid fête réveillon simple","42||huîtres n°3;2||citrons;1||échalote;1|c. à soupe|vinaigre de xérès"],
+  ["huitres-gratinees","entree","Huîtres chaudes gratinées au beurre persillé","fruits de mer huîtres gratinées ail four fête chaud","42||huîtres n°3;150|g|beurre;3|gousse(s)|ail;1|botte|persil;50|g|chapelure"],
+  ["plateau-fruits-mer","entree","Plateau de fruits de mer","fruits de mer plateau fête réveillon froid crevettes bulots huîtres","2||tourteaux cuits;1|kg|crevettes roses cuites;1|kg|bulots;1|kg|bigorneaux;42||huîtres n°3;2||citrons;1|pot|mayonnaise"],
+  ["bulots-mayonnaise","entree","Bulots mayonnaise","fruits de mer bulots escargots de mer froid mayonnaise","1|kg|bulots cuits;250|g|mayonnaise;1|botte|ciboulette;1||citron"],
+  ["crevettes-ail","entree","Crevettes sautées à l'ail et au piment","fruits de mer crevettes ail piment rapide poêle","1,2|kg|grosses crevettes crues;4|gousse(s)|ail;1|c. à café|piment d'Espelette;3|c. à soupe|huile d'olive;1|bouquet|persil"],
+  ["gambas-plancha","entree","Gambas à la plancha au citron vert","fruits de mer gambas plancha citron vert été grillé","1|kg|gambas;2||citrons verts;3|c. à soupe|huile d'olive;2|gousse(s)|ail;1|botte|coriandre"],
+  ["saint-jacques-panais","entree","Noix de Saint-Jacques snackées sur purée de panais","fruits de mer Saint-Jacques noix chic fête poêle","21||noix de Saint-Jacques;1|kg|panais;20|cl|crème liquide;50|g|beurre;1|c. à soupe|huile neutre"],
+  ["saint-jacques-gratin","entree","Coquilles Saint-Jacques gratinées à la crème","fruits de mer Saint-Jacques gratin fête four crème","14||noix de Saint-Jacques;30|cl|crème liquide;100|g|gruyère râpé;2||échalotes;50|g|beurre;15|cl|vin blanc sec"],
+  ["verrine-crevettes","entree","Verrine avocat et crevettes","fruits de mer avocat crevettes verrine apéritif léger frais","3||avocats;300|g|crevettes cuites;1||citron;200|g|yaourt grec;1|bouquet|ciboulette"],
+  ["calamars-frits","entree","Calamars frits et mayonnaise citronnée","fruits de mer calamars frits friture été","1,2|kg|calamars;250|g|farine;1|l|huile de friture;2||citrons;200|g|mayonnaise"],
+  ["salade-homard","entree","Salade de homard et avocat","fruits de mer homard fête luxe salade avocat","2||homards cuits;400|g|mesclun;2||avocats;1||citron;4|c. à soupe|huile d'olive"],
+  ["tartare-saumon","entree","Tartare de saumon à l'avocat","saumon avocat cru frais poisson froid léger","800|g|saumon frais (qualité sushi);3||avocats;2||citrons;1|bouquet|aneth;2|c. à soupe|huile d'olive"],
+  ["carpaccio-boeuf","entree","Carpaccio de bœuf au parmesan","boeuf viande carpaccio parmesan roquette cru","700|g|filet de bœuf;100|g|parmesan;100|g|roquette;1||citron;6|c. à soupe|huile d'olive"],
+  ["foie-gras-toasts","entree","Toasts de foie gras et confiture de figues","foie gras canard figue fête réveillon toast","300|g|foie gras;14||tranches de pain de campagne;3|c. à soupe|confiture de figues"],
+  ["blinis-saumon","entree","Blinis au saumon fumé et crème citronnée","saumon fumé blinis fête réveillon froid","300|g|saumon fumé;14||blinis;20|cl|crème fraîche;1||citron;1|bouquet|aneth"],
+  ["soupe-oignon","entree","Soupe à l'oignon gratinée","soupe oignon hiver gratinée fromage chaud","2|kg|oignons;100|g|beurre;2|c. à soupe|farine;2|l|bouillon de bœuf;14||tranches de pain;200|g|gruyère râpé;15|cl|vin blanc sec"],
+  ["salade-chevre-chaud","entree","Salade de chèvre chaud","chèvre salade végétarien hiver toasts","14||rondelles de chèvre;500|g|salade mesclun;14||tranches de pain de campagne;2|c. à soupe|miel;3|c. à soupe|huile d'olive"],
+  ["oeufs-mimosa","entree","Œufs mimosa","oeufs mayonnaise facile froid végétarien","14||œufs;200|g|mayonnaise;1|botte|ciboulette"],
+  ["terrine-campagne","entree","Terrine de campagne maison","terrine pâté porc froid fête","1|kg|porc haché (épaule et poitrine);250|g|foie de volaille;3||échalotes;7|cl|cognac"],
+  ["salade-gourmande","entree","Salade gourmande aux gésiers et lardons","salade lardons gésiers œuf hiver","500|g|salade frisée;300|g|gésiers;200|g|lardons;7||œufs;100|g|croûtons"],
+  ["burrata-tomates","entree","Burrata et tomates","burrata tomates été végétarien facile","3||burrata;1|kg|tomates;1|bouquet|basilic;4|c. à soupe|huile d'olive"],
+  ["asperges-mousseline","entree","Asperges vertes sauce mousseline","asperges printemps légume mousseline","1,5|kg|asperges vertes;3||jaunes d'œufs;150|g|beurre;1||citron"],
+  ["tartelettes-poireaux","entree","Tartelettes fines aux poireaux","poireau tarte végétarien hiver lardons","2|rouleaux|pâte brisée;4||poireaux;100|g|lardons;3||œufs;20|cl|crème fraîche;100|g|gruyère râpé"],
+  ["veloute-champignons","entree","Velouté de champignons","soupe champignons automne végétarien chaud crème","700|g|champignons de Paris;2||échalotes;1|l|bouillon de volaille;20|cl|crème fraîche;1|c. à soupe|huile d'olive"],
+  ["gaspacho","entree","Gaspacho de tomates","soupe tomates été froid léger végétarien","2|kg|tomates;1||concombre;1||poivron rouge;1|gousse(s)|ail;4|c. à soupe|huile d'olive;1|c. à soupe|vinaigre de vin"],
+  ["magret","plat","Magret de canard aux figues, pommes sarladaises","canard figue fête réveillon hiver sarladaises","4||magrets de canard;12||figues fraîches;20|cl|porto;20|cl|fond de volaille;2||échalotes;1|c. à soupe|miel;1,5|kg|pommes de terre;4|c. à soupe|graisse de canard;4|gousse(s)|ail;1|botte|persil"],
+  ["fondue","plat","Fondue savoyarde","fromage savoie hiver fondue convivial montagne","1,2|kg|fromages à fondue (Beaufort, Comté, Emmental);75|cl|vin blanc sec de Savoie;2|gousse(s)|ail;2|c. à soupe|fécule de maïs;7|cl|kirsch;1|pincée|noix de muscade;2||baguettes;1,5|kg|pommes de terre;1|pot|cornichons"],
+  ["raclette","plat","Raclette","fromage convivial hiver montagne charcuterie","1,4|kg|fromage à raclette;1,5|kg|pommes de terre;700|g|charcuterie (jambon, bacon, saucisses);1|pot|cornichons;1|pot|oignons grelots"],
+  ["bourguignon","plat","Bœuf bourguignon","boeuf hiver mijoté vin rouge","1,5|kg|joue ou paleron de bœuf;75|cl|vin rouge (Bourgogne);200|g|lardons;500|g|champignons de Paris;500|g|oignons grelots;4||carottes;2||oignons;3|gousse(s)|ail;2|c. à soupe|concentré de tomate;2|c. à soupe|farine;1||bouquet garni;50|g|beurre"],
+  ["pot-au-feu","plat","Pot-au-feu","boeuf hiver mijoté bouillon famille","2|kg|viande de bœuf (paleron, plat de côtes, os à moelle);1,5|kg|pommes de terre;6||carottes;4||navets;4||poireaux;1||branche de céleri;3||oignons;1||bouquet garni;2||clous de girofle;gros sel"],
+  ["blanquette","plat","Blanquette de veau","veau hiver mijoté crème","1,5|kg|épaule de veau;4||carottes;2||oignons;1||poireau;250|g|champignons de Paris;1||citron;50|g|beurre;40|g|farine;20|cl|crème fraîche;2||jaunes d'œufs;350|g|riz"],
+  ["tartiflette","plat","Tartiflette","reblochon pommes de terre hiver montagne fromage four","1,5|kg|pommes de terre;1||reblochon;300|g|lardons;3||oignons;15|cl|vin blanc sec;20|cl|crème fraîche"],
+  ["gratin-dauphinois","plat","Gratin dauphinois","pommes de terre crème fromage four hiver végétarien","1,5|kg|pommes de terre;50|cl|crème liquide;25|cl|lait;1|gousse(s)|ail;30|g|beurre;100|g|gruyère râpé;noix de muscade"],
+  ["velouté-potimarron","plat","Velouté de potimarron","soupe potimarron courge hiver végétarien chaud","1,5|kg|potimarron;2||oignons;0,5|kg|pommes de terre;1,5|l|bouillon de volaille;20|cl|crème fraîche"],
+  ["chapon","plat","Chapon rôti aux herbes","volaille fête réveillon four","1||chapon (environ 3 kg);150|g|beurre;1||citron;1|bouquet|thym et romarin;2|kg|pommes de terre"],
+  ["saumon-croute","plat","Saumon en croûte aux épinards","saumon poisson fête four feuilleté","1,5|kg|filet de saumon;2||pâtes feuilletées;500|g|épinards;200|g|fromage frais;1||citron;1||jaune d'œuf"],
+  ["pizza","plat","Pizzas maison","pizza four famille enfants","1|kg|farine;1|sachet|levure de boulanger;40|cl|eau tiède;3|c. à soupe|huile d'olive;800|g|tomates pelées (boîte);1|kg|mozzarella;400|g|jambon;300|g|champignons"],
+  ["aligot","plat","Aligot","pommes de terre tomme auvergne fromage","2|kg|pommes de terre;500|g|tomme fraîche;20|cl|crème fraîche;80|g|beurre;2|gousse(s)|ail"],
+  ["poulet-roti","plat","Poulet rôti au citron et au thym","poulet volaille four dimanche simple","2|kg|poulets fermiers (2 pièces);2||citrons;1|bouquet|thym;50|g|beurre;1|kg|pommes de terre"],
+  ["lasagnes","plat","Lasagnes à la bolognaise","pâtes viande four famille italien","500|g|feuilles de lasagnes;1|kg|viande hachée de bœuf;2|boîtes|tomates concassées;2||oignons;400|g|mozzarella;1|l|lait;60|g|farine;60|g|beurre;150|g|parmesan râpé"],
+  ["hachis-parmentier","plat","Hachis parmentier","boeuf pommes de terre four famille hiver","1|kg|viande hachée de bœuf;1,5|kg|pommes de terre;2||oignons;30|cl|lait;50|g|beurre;100|g|gruyère râpé"],
+  ["moules-marinieres","plat","Moules marinières","fruits de mer moules vin blanc rapide ail","3|kg|moules de bouchot;3||échalotes;30|cl|vin blanc sec;50|g|beurre;1|bouquet|persil"],
+  ["risotto-champignons","plat","Risotto aux champignons","riz champignons végétarien crémeux automne","500|g|riz arborio;500|g|champignons de Paris;1||oignon;15|cl|vin blanc sec;1,5|l|bouillon;100|g|parmesan râpé;50|g|beurre"],
+  ["curry-poulet","plat","Curry de poulet au lait de coco","poulet curry coco épicé asiatique","1,5|kg|blancs de poulet;2||oignons;2|boîtes|lait de coco;2|c. à soupe|pâte de curry;300|g|riz basmati"],
+  ["couscous-royal","plat","Couscous royal","couscous semoule maghreb fête viande merguez","1,5|kg|agneau (épaule);500|g|merguez;500|g|poulet;1|kg|semoule fine;1|kg|carottes;2||courgettes;2|boîtes|pois chiches"],
+  ["bouillabaisse","plat","Bouillabaisse","fruits de mer poisson provence soupe fête safran","2|kg|poissons de roche (rascasse, vieux, daurade);1|kg|tomates;2||poireaux;4|gousse(s)|ail;1|pincée|safran;1|kg|pommes de terre;1||baguette"],
+  ["paella","plat","Paella aux fruits de mer","fruits de mer riz espagnol fête crevettes moules calamars","500|g|riz à paella;1|kg|moules;500|g|crevettes roses;300|g|calamars;1||poivron rouge;2|pincées|safran;1||oignon"],
+  ["spaghetti-palourdes","plat","Spaghetti aux palourdes","fruits de mer pâtes palourdes vin blanc rapide ail","1,5|kg|palourdes;500|g|spaghetti;4|gousse(s)|ail;15|cl|vin blanc sec;1|bouquet|persil;4|c. à soupe|huile d'olive"],
+  ["langoustines-beurre","plat","Langoustines rôties au beurre d'ail","fruits de mer langoustines fête beurre four","14||langoustines;150|g|beurre;2|gousse(s)|ail;1|bouquet|persil;1||citron"],
+  ["dinde-marrons","plat","Rôti de dinde aux marrons","dinde marrons fête noël four volaille","2,5|kg|rôti de dinde;500|g|marrons cuits;2||oignons;15|cl|vin blanc;50|g|beurre"],
+  ["gigot-agneau","plat","Gigot d'agneau rôti aux herbes","agneau fête pâques four romarin ail","2|kg|gigot d'agneau;4|gousse(s)|ail;2|branches|romarin;3|c. à soupe|huile d'olive;1,5|kg|pommes de terre"],
+  ["pave-boeuf-poivre","plat","Pavés de bœuf au poivre vert","boeuf steak poivre rapide poêle crème","7||pavés de bœuf;3|c. à soupe|poivre vert en grains;20|cl|crème fraîche;7|cl|cognac"],
+  ["quiche-lorraine","plat","Quiche lorraine","quiche lardons oeufs fromage tarte salé simple","2|rouleaux|pâte brisée;300|g|lardons;4||œufs;25|cl|crème fraîche;1|pincée|muscade"],
+  ["tajine-poulet","plat","Tajine de poulet aux olives et citron confit","tajine poulet maghreb olives citron","1,5|kg|cuisses de poulet;3||oignons;1|pot|olives vertes;1||citron confit;1|c. à café|ras-el-hanout;3|c. à soupe|huile d'olive"],
+  ["chili-con-carne","plat","Chili con carne","boeuf haricots épicé mexicain fête","1,2|kg|viande hachée de bœuf;2|boîtes|haricots rouges;800|g|tomates concassées;2||oignons;1|c. à café|cumin;2|c. à soupe|paprika"],
+  ["cabillaud-four","plat","Dos de cabillaud au four et tomates","poisson cabillaud four léger","1,5|kg|dos de cabillaud;3|c. à soupe|huile d'olive;1||citron;4||tomates;1|botte|persil"],
+  ["galettes-sarrasin","plat","Galettes de sarrasin complètes","galettes sarrasin crêpes oeuf jambon fromage","500|g|farine de sarrasin;1|l|lait;7||œufs;500|g|jambon;500|g|emmental râpé"],
+  ["fajitas-poulet","plat","Fajitas au poulet","mexicain poulet poivrons tortillas rapide","1,4|kg|blancs de poulet;3||poivrons;2||oignons;14||tortillas;200|g|crème fraîche;1|c. à café|cumin"],
+  ["flammekueche","plat","Flammekueche","tarte alsace fromage crème lardons fine four","1,5|kg|pâte à pain;500|g|crème fraîche;350|g|lardons;3||oignons;300|g|fromage râpé"],
+  ["osso-bucco","plat","Osso bucco à la milanaise","veau italien mijoté os hiver","7||tranches de jarret de veau;2||oignons;2||carottes;15|cl|vin blanc sec;400|g|tomates concassées;1|bouquet|persil;1||citron"],
+  ["stroganoff","plat","Bœuf stroganoff","boeuf crème champignons paprika rapide","1,2|kg|bœuf (bavette ou rumsteck);500|g|champignons de Paris;2||oignons;20|cl|crème fraîche;1|c. à soupe|moutarde;2|c. à café|paprika"],
+  ["poulet-basquaise","plat","Poulet basquaise","poulet poivrons tomates piment sud-ouest mijoté","2|kg|poulet découpé;4||poivrons;800|g|tomates concassées;2||oignons;2|gousse(s)|ail;1|c. à café|piment d'Espelette"],
+  ["cassoulet","plat","Cassoulet","haricots coco saucisse confit canard hiver sud-ouest fête","1|kg|haricots coco;4||cuisses de confit de canard;500|g|saucisse de Toulouse;300|g|lard;2||oignons;3|gousse(s)|ail;400|g|tomates concassées;1|brin|thym"],
+  ["lapin-moutarde","plat","Lapin à la moutarde","lapin moutarde crème mijoté viande","1,5|kg|lapin découpé;20|cl|crème fraîche;3|c. à soupe|moutarde à l'ancienne;15|cl|vin blanc sec;2||oignons"],
+  ["boeuf-carottes","plat","Bœuf aux carottes","boeuf carottes mijoté hiver famille","1,5|kg|paleron de bœuf;1|kg|carottes;2||oignons;2|gousse(s)|ail;25|cl|vin rouge;1||bouquet garni"],
+  ["buche","dessert","Bûche chocolat-noisette","noël fête chocolat bûche gâteau noisettes","6||œufs;200|g|chocolat noir;200|g|beurre;200|g|sucre;100|g|poudre de noisettes;60|g|farine"],
+  ["mousse-chocolat","dessert","Mousse au chocolat","chocolat mousse facile froid dessert","300|g|chocolat noir;7||œufs;30|cl|crème liquide;50|g|sucre"],
+  ["tiramisu","dessert","Tiramisu","italien café mascarpone froid dessert","500|g|mascarpone;7||œufs;100|g|sucre;40|cl|café froid;200|g|biscuits à la cuillère;2|c. à soupe|cacao amer"],
+  ["creme-brulee","dessert","Crème brûlée à la vanille","crème vanille caramel fête dessert œufs","70|cl|crème liquide;14||jaunes d'œufs;150|g|sucre;1||gousse de vanille"],
+  ["tarte-pommes","dessert","Tarte fine aux pommes","pommes tarte automne hiver fruits dessert","2|rouleaux|pâte brisée;7||pommes;80|g|sucre;50|g|beurre"],
+  ["poires-belle-helene","dessert","Poires belle-Hélène","poire chocolat glace dessert fête classique","7||poires;200|g|chocolat noir;20|cl|crème liquide;1|l|glace vanille;100|g|sucre"],
+  ["fondant-chocolat","dessert","Fondant au chocolat","chocolat gâteau fondant rapide","200|g|chocolat noir;150|g|beurre;150|g|sucre;5||œufs;50|g|farine"],
+  ["pain-perdu","dessert","Pain perdu","brioche petit-déjeuner dessert rapide enfants","14||tranches de brioche;4||œufs;50|cl|lait;50|g|beurre;50|g|sucre"],
+  ["riz-au-lait","dessert","Riz au lait à la vanille","riz lait vanille enfants dessert hiver","350|g|riz rond;1,75|l|lait;150|g|sucre;1||gousse de vanille"],
+  ["panna-cotta","dessert","Panna cotta aux fruits rouges","crème italien fruits rouges froid dessert","70|cl|crème liquide;100|g|sucre;4||feuilles de gélatine;500|g|fruits rouges"],
+  ["clafoutis","dessert","Clafoutis aux cerises","cerises clafoutis été four dessert","500|g|cerises;4||œufs;100|g|sucre;100|g|farine;50|cl|lait"],
+  ["ile-flottante","dessert","Île flottante","oeufs meringue crème anglaise dessert","7||œufs;100|g|sucre;1|l|lait;1||gousse de vanille"],
+  ["salade-fruits-hiver","dessert","Salade de fruits d'hiver","fruits hiver léger frais salade","2||oranges;3||pommes;2||poires;2||kiwis;2|c. à soupe|miel"],
+  ["cheesecake","dessert","Cheesecake sans cuisson","fromage frais biscuits sans cuisson fruits rouges","500|g|fromage frais;200|g|biscuits sablés;100|g|beurre;100|g|sucre;200|g|fruits rouges;30|cl|crème liquide"],
+  ["crumble-pommes","dessert","Crumble aux pommes","pommes crumble automne hiver four","1,2|kg|pommes;150|g|farine;100|g|sucre;100|g|beurre;50|g|amandes effilées"],
+  ["gateau-yaourt","dessert","Gâteau au yaourt","gâteau yaourt facile enfants rapide","3||œufs;1|pot|yaourt nature;2|pots|sucre;3|pots|farine;1|sachet|levure chimique"],
+  ["sorbet-citron","dessert","Sorbet au citron","glace sorbet citron été frais léger","1|l|eau;300|g|sucre;8||citrons"],
+  ["galette-rois","dessert","Galette des rois à la frangipane","frangipane galette épiphanie fête amandes","2|rouleaux|pâte feuilletée;200|g|poudre d'amande;150|g|sucre;150|g|beurre;3||œufs;1||fève"],
+  ["mousse-citron","dessert","Mousse au citron","citron mousse froid léger frais","6||citrons;4||œufs;150|g|sucre;30|cl|crème liquide"],
+  ["poires-vin-rouge","dessert","Poires pochées au vin rouge","poires vin rouge épices hiver léger fête","7||poires;75|cl|vin rouge;150|g|sucre;1||bâton de cannelle;2||clous de girofle"],
+  ["brownies","dessert","Brownies au chocolat","chocolat brownies gâteau goûter enfants","250|g|chocolat noir;200|g|beurre;250|g|sucre;4||œufs;100|g|farine;100|g|noix"],
+  ["charlotte-fraises","dessert","Charlotte aux fraises","fraises été fête biscuits dessert","1|kg|fraises;200|g|biscuits à la cuillère;30|cl|crème liquide;80|g|sucre"],
+  ["cookies","dessert","Cookies aux pépites de chocolat","cookies chocolat goûter enfants rapide","200|g|farine;125|g|beurre;150|g|cassonade;1||œuf;150|g|pépites de chocolat"]
+];
+
+const parseIng = s => s.split(';').map(x => { const p = x.split('|'); return {q: p[0] || '', u: p[1] || '', n: p[2] || ''}; });
+const DB = RAW.map(([id, t, n, k, i]) => ({id, t, n, k, i: parseIng(i)}));
+const BY = Object.fromEntries(DB.map(r => [r.id, r]));
+
+// Rayons du magasin : le premier mot-clé qui correspond décide du rayon
+const RAYONS = [
+  ['Poissonnerie & fruits de mer', /saumon|cabillaud|dos de|poisson|crevette|gambas|moule|bulot|bigorneau|hu[iî]tre|saint-jacques|langoustine|calamar|palourde|tourteau|homard|rascasse|daurade|fruits de mer/],
+  ['Boucherie & charcuterie', /b(œ|oe)uf|veau|porc|agneau|canard|magret|poulet|dinde|chapon|lapin|lardon|jambon|bacon|merguez|saucisse|charcuterie|pavé|steak|gésier|foie|\blard\b|couenne|confit|rôti|cuisses|épaule|paleron|joue|gigot|jarret|rumsteck|bavette|viande/],
+  ['Boissons & alcools', /\bvin\b|porto|cognac|kirsch|rhum|\bcafé\b|champagne|bière|\bjus\b/],
+  ['Épicerie sèche', /farine|sucre|chocolat|cacao|vanille|levure|amande|noisette|noix|miel|confiture|biscuit|sablé|pâte|brioche|gélatine|pépites|chapelure|semoule|tortilla|baguette|pain|\briz\b|spaghetti|lasagne|blini|fève|cassonade|sirop|poudre|lait de coco|tomates (concassées|pelées)|haricots|pois chiches|olives|galette|sarrasin|croûtons|pâtes/],
+  ['Épices & condiments', /huile|vinaigre|moutarde|mayonnaise|\bsel\b|poivre|piment|paprika|cumin|curry|safran|muscade|cannelle|ras-el-hanout|concentré|sauce|bouillon|fond de|cornichon|bouquet garni|câpres/],
+  ['Crèmerie & œufs', /crème|beurre|\blait\b|fromage|mozzarella|parmesan|gruyère|emmental|reblochon|comté|raclette|mascarpone|burrata|yaourt|œuf|oeuf|jaune|tomme|chèvre|beaufort/],
+  ['Fruits & légumes', /pomme|poire|figue|citron|orange|kiwi|fraise|cerise|fruits rouges|tomate|oignon|échalote|\bail\b|carotte|poireau|navet|céleri|champignon|courgette|poivron|potimarron|potiron|salade|mesclun|frisée|roquette|épinard|concombre|avocat|persil|ciboulette|basilic|coriandre|thym|romarin|aneth|panais|asperge|marron|bouquet|grelots|menthe/]
+];
+const RAYON_ORDER = RAYONS.map(r => r[0]).concat(['Divers']);
+const rayonOf = name => {
+  const s = name.toLowerCase();
+  const hit = RAYONS.find(r => r[1].test(s));
+  return hit ? hit[0] : 'Divers';
+};
+
+const scaled = (ing, people) => {
+  const f = people / 7;
+  return ing.map(r => {
+    const x = num(r.q);
+    return {q: (r.q === '' || isNaN(x)) ? r.q : fmt(x * f), u: r.u, n: r.n};
+  });
+};
+const searchHref = plat => {
+  const q = (plat || '').trim();
+  return 'https://www.marmiton.org/recettes/' + (q ? 'recherche.aspx?aqt=' + encodeURIComponent(q) : '');
+};
+const keyOf = r => norm((r.n || '').trim()) + '|' + norm((r.u || '').trim());
+const slotLabel = id => {
+  const m = id.match(/^s(\d)-(\w+)$/);
+  return m ? SHORT[m[1]] + ' (' + LABEL[m[2]].toLowerCase() + ')' : id;
+};
+
+// ---------- État ----------
+let me = '';
+try { me = localStorage.getItem('noel-me') || ''; } catch (e) {}
+const setMe = p => { me = p; try { localStorage.setItem('noel-me', p); } catch (e) {} };
+let VIEW = 'home';
+let SLOTS_DOCS = {};   // "s1-plat" -> proposition
+let EXTRAS_DOCS = {};  // id -> article en plus
+let LOADED = false;
+let DBNOTE = '';
+let W = newW();
+function newW(){
+  return {step: 1, type: 'plat', query: '', recipeId: '', name: '', free: false, ing: [], people: 7, slot: 0, preset: false, msg: ''};
+}
+let doneCache = null;
+function doneMap(){
+  if (doneCache && doneCache.__for === me) return doneCache;
+  let o = {};
+  try { o = JSON.parse(localStorage.getItem('noel-done-' + me) || '{}'); } catch (e) {}
+  o.__for = me;
+  doneCache = o;
+  return o;
+}
+function setDone(key, v){
+  const m = doneMap();
+  if (v) m[key] = true; else delete m[key];
+  try { localStorage.setItem('noel-done-' + me, JSON.stringify(Object.fromEntries(Object.entries(m).filter(([k]) => k !== '__for')))); } catch (e) {}
+}
+
+// ---------- Données partagées (fonction Netlify) ----------
+const API = '/.netlify/functions/planning';
+function applyData(j){
+  SLOTS_DOCS = j.slots || {};
+  EXTRAS_DOCS = j.extras || {};
+  LOADED = true;
+  DBNOTE = '';
+}
+async function load(){
+  try {
+    const r = await fetch(API, {cache: 'no-store'});
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    applyData(await r.json());
+    refresh();
+  } catch (e) {
+    DBNOTE = LOADED ? 'Connexion perdue, nouvelle tentative…' : 'Le planning commun ne répond pas encore. Nouvelle tentative…';
+    render();
+  }
+}
+async function send(body){
+  const r = await fetch(API, {method: 'POST', headers: {'content-type': 'application/json'}, body: JSON.stringify(Object.assign({by: me}, body))});
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) {
+    const err = new Error(j.error || 'erreur');
+    err.status = r.status; err.data = j;
+    throw err;
+  }
+  applyData(j);
+  refresh();
+  return j;
+}
+// Recharge le planning toutes les 4 secondes
+setInterval(load, 4000);
+// Ne pas redessiner pendant la saisie dans l'assistant
+function refresh(){
+  if (VIEW === 'propose' && (W.step === 1 || W.step === 3)) return;
+  render();
+}
+
+async function saveProposal(){
+  const id = 's' + W.slot + '-' + W.type;
+  const rows = W.ing.filter(r => (r.n || '').trim()).map(r => ({q: r.q || '', u: r.u || '', n: r.n.trim()}));
+  try {
+    await send({action: 'setSlot', id, doc: {
+      slot: W.slot, course: W.type, name: W.name,
+      mode: W.free ? 'libre' : 'recette',
+      lien: W.free ? '' : searchHref(W.name),
+      ing: rows
+    }});
+    W.msg = ''; W.step = 4; render();
+  } catch (e) {
+    if (e.status === 409) {
+      W.msg = 'Ce créneau vient d\'être pris par ' + (e.data.by || 'quelqu\'un') + '. Choisis-en un autre.';
+      W.step = 2;
+    } else {
+      W.msg = 'Enregistrement impossible, réessaie dans un instant.';
+    }
+    render();
+  }
+}
+async function unslot(id){
+  try { await send({action: 'delSlot', id}); } catch (e) { DBNOTE = 'Suppression impossible, réessaie.'; render(); }
+}
+async function addExtra(name, q, u){
+  try { await send({action: 'addExtra', name, q, u}); } catch (e) { DBNOTE = 'Enregistrement impossible, réessaie.'; render(); }
+}
+async function delExtra(id){
+  try { await send({action: 'delExtra', id}); } catch (e) { DBNOTE = 'Suppression impossible, réessaie.'; render(); }
+}
+// Modifie la quantité de tous mes ingrédients portant cette clé
+async function setQty(key, val){
+  try { await send({action: 'setQty', key, q: val}); } catch (e) { DBNOTE = 'Enregistrement de la quantité impossible, réessaie.'; render(); }
+}
+
+// ---------- Listes ----------
+function rowsOf(person){
+  const rows = [];
+  Object.keys(SLOTS_DOCS).forEach(id => {
+    const d = SLOTS_DOCS[id];
+    if (d.by !== person) return;
+    (d.ing || []).forEach(r => {
+      if ((r.n || '').trim()) rows.push({key: keyOf(r), q: r.q || '', u: r.u || '', n: r.n.trim(), src: slotLabel(id), kind: 'slot'});
+    });
+  });
+  Object.keys(EXTRAS_DOCS).forEach(id => {
+    const x = EXTRAS_DOCS[id];
+    if (x.by !== person) return;
+    rows.push({key: keyOf({n: x.name, u: x.u}), q: x.q || '', u: x.u || '', n: x.name, src: 'article en plus', kind: 'extra', id});
+  });
+  return rows;
+}
+function aggregate(rows){
+  const map = new Map();
+  rows.forEach(r => {
+    let it = map.get(r.key);
+    if (!it) { it = {key: r.key, name: r.n, unit: r.u, raws: [], sum: 0, numeric: true, src: []}; map.set(r.key, it); }
+    const q = (r.q || '').trim();
+    if (q) {
+      it.raws.push(q);
+      const x = num(q);
+      if (isNaN(x)) it.numeric = false; else it.sum += x;
+    }
+    if (!it.src.includes(r.src)) it.src.push(r.src);
+  });
+  return [...map.values()].sort((a, b) => a.name.localeCompare(b.name, 'fr'));
+}
+function qtyOf(it){
+  let q = '';
+  if (it.raws.length) q = it.numeric ? fmt(it.sum) : it.raws.join(' + ');
+  return (q + ' ' + it.unit).trim();
+}
+const labelOf = it => (qtyOf(it) + ' ' + it.name).trim();
+function byRayon(items, rowFn){
+  items.forEach(it => it.rayon = rayonOf(it.name));
+  return RAYON_ORDER.map(r => ({r, list: items.filter(it => it.rayon === r)}))
+    .filter(g => g.list.length)
+    .map(g => `<div class="rayon">${esc(g.r)}</div>${g.list.map(rowFn).join('')}`).join('');
+}
+
+// ---------- Vues ----------
+function render(){
+  $('who').innerHTML = me
+    ? `<span>Connecté·e en tant que <b>${esc(me)}</b></span> <button class="link" data-act="chg-who">changer</button>`
+    : '';
+  $('nav').innerHTML = me ? NAV.map(([k, l]) => `<button class="nav-b${VIEW === k ? ' on' : ''}" data-act="nav" data-to="${k}">${esc(l)}</button>`).join('') : '';
+  $('dbnote').innerHTML = DBNOTE ? `<div class="banner">${esc(DBNOTE)}</div>` : '';
+  if (!me) { $('view').innerHTML = viewWho(); return; }
+  const f = {home: viewHome, propose: viewPropose, planning: viewPlanning, list: viewList}[VIEW] || viewHome;
+  $('view').innerHTML = f();
+}
+
+function viewWho(){
+  return `<div class="card"><h2>Qui es-tu ?</h2><p class="hint-h">Choisis ton prénom : il sert à savoir qui propose quoi et à générer ta liste de courses.</p>
+    <div class="people-pick">${PEOPLE.map(p => `<button data-act="who" data-name="${esc(p)}">${esc(p)}</button>`).join('')}</div></div>`;
+}
+
+function viewHome(){
+  const free = SLOTS.reduce((n, s) => n + COURSES.filter(k => !SLOTS_DOCS['s' + s + '-' + k]).length, 0);
+  const mine = Object.values(SLOTS_DOCS).filter(d => d.by === me).length;
+  return `<div class="grid-cards">
+    <div class="card homecard"><h2>Proposer une recette</h2><p>Choisis une recette dans la base ou saisis tes propres ingrédients, puis un créneau libre.</p><div><button class="main" data-act="nav" data-to="propose">Proposer</button></div></div>
+    <div class="card homecard"><h2>Planning</h2><p>Voir les créneaux libres et ceux qui sont déjà pris, jour par jour.</p><div><button class="ghost" data-act="nav" data-to="planning">Voir le planning</button></div></div>
+    <div class="card homecard"><h2>Ma liste de courses</h2><p>Ta liste générée à partir de tes propositions, par rayon, avec les quantités.</p><div><button class="ghost" data-act="nav" data-to="list">Ma liste</button></div></div>
+  </div>
+  <p class="when">${LOADED ? free + ' créneau(x) libre(s) sur 18 · tu as fait ' + mine + ' proposition(s)' : 'Chargement du planning…'}</p>`;
+}
+
+function stepsHTML(){
+  const names = ['Recette', 'Créneau', 'Ingrédients', 'Terminé'];
+  return `<div class="steps">${names.map((n, i) => `<span class="${W.step === i + 1 ? 'on' : ''}">${i + 1}. ${n}</span>`).join('')}</div>`;
+}
+function resultsHTML(){
+  const words = norm(W.query).split(/\s+/).filter(Boolean);
+  const pool = DB.filter(r => r.t === W.type && words.every(w => norm([r.n, r.k, r.i.map(x => x.n).join(' ')].join(' ')).includes(w)));
+  let html = pool.map(r => `<button type="button" class="res" data-act="wpick" data-id="${esc(r.id)}"><b>${esc(r.n)}</b><span class="when"> · ${r.i.length} ingrédients</span></button>`).join('');
+  if (!pool.length) html += '<p class="when">Aucune recette trouvée pour cette recherche.</p>';
+  html += `<button type="button" class="freebtn" data-act="wfree"${W.query.trim() ? '' : ' disabled'}>${W.query.trim() ? 'Je n\'ai pas trouvé de recette : j\'ajoute mes ingrédients' : 'Tape un mot-clé pour pouvoir saisir tes propres ingrédients'}</button>`;
+  return html;
+}
+function viewPropose(){
+  let body = '';
+  if (W.step === 1) {
+    body = `<h2>Choisis une recette</h2>
+      <div class="tabs">${COURSES.map(k => `<button type="button" data-act="wtype" data-type="${k}" class="${W.type === k ? 'on' : ''}">${LABEL[k]}</button>`).join('')}</div>
+      <input type="text" class="wide" data-f="wquery" value="${esc(W.query)}" placeholder="Rechercher (ex : fruits de mer, canard, chocolat)">
+      <div class="results" id="wres">${resultsHTML()}</div>`;
+  } else if (W.step === 2) {
+    const rows = SLOTS.map(s => {
+      const id = 's' + s + '-' + W.type;
+      const d = SLOTS_DOCS[id];
+      const cell = d
+        ? `<span class="free">Pris par <b>${esc(d.by)}</b> : ${esc(d.name)}</span>`
+        : `<button type="button" class="ghost" data-act="wslot" data-slot="${s}">Libre · choisir ce créneau</button>`;
+      return `<div class="slotrow"><span><b>${esc(NAMES[s])}</b>${WHEN[s] ? ` <span class="when">${WHEN[s]}</span>` : ''}</span><div>${cell}</div></div>`;
+    }).join('');
+    body = `<h2>Choisis un créneau</h2>
+      <p class="hint-h">Recette : <b>${esc(W.name)}</b> · ${LABEL[W.type]}. Seuls les créneaux libres peuvent être choisis.</p>
+      ${W.msg ? `<div class="banner">${esc(W.msg)}</div>` : ''}
+      <div class="card">${rows}</div>
+      <div class="actions"><button class="ghost" data-act="wback">Retour</button></div>`;
+  } else if (W.step === 3) {
+    const rows = W.ing.map((r, j) =>
+      `<div class="irow"><input type="text" data-f="wrow" data-w="q" data-idx="${j}" value="${esc(r.q)}" placeholder="Qté"><input type="text" data-f="wrow" data-w="u" data-idx="${j}" value="${esc(r.u)}" placeholder="Unité"><input type="text" data-f="wrow" data-w="n" data-idx="${j}" value="${esc(r.n)}" placeholder="Ingrédient"><button type="button" data-act="wrm" data-idx="${j}" aria-label="Supprimer">×</button></div>`
+    ).join('');
+    const link = W.free ? '<span class="when">ingrédients saisis à la main</span>' : `<a class="rlink" target="_blank" rel="noopener" href="${esc(searchHref(W.name))}">Voir la recette →</a>`;
+    body = `<h2>Quantités et ingrédients</h2>
+      <p class="hint-h">Créneau : <b>${esc(NAMES[W.slot])}</b> · ${LABEL[W.type]}</p>
+      ${W.msg ? `<div class="banner">${esc(W.msg)}</div>` : ''}
+      <div class="card">
+        <div class="row2">
+          <div style="flex:1;min-width:200px">${W.free
+            ? `<label class="lbl">Nom du plat</label><input type="text" class="wide" data-f="wname" value="${esc(W.name)}">`
+            : `<span class="lbl">Recette</span><b>${esc(W.name)}</b> · ${link}`}</div>
+          <div><label class="lbl">Pour combien ?</label><input type="number" class="sm" min="1" max="50" data-f="wpeople" value="${W.people}"></div>
+        </div>
+        <span class="lbl">Ingrédients (modifiables)</span>
+        ${rows}
+        <div class="actions" style="margin-top:6px"><button type="button" class="ghost" data-act="wadd">+ Ligne</button></div>
+      </div>
+      <div class="actions"><button class="ghost" data-act="wback">Retour</button><button class="main" data-act="wsubmit">Valider ma proposition</button></div>`;
+  } else {
+    body = `<div class="card ok-b"><h2>C'est enregistré</h2>
+      <p>${esc(W.name)} · ${esc(NAMES[W.slot])} · ${LABEL[W.type]}. Les autres voient maintenant ce créneau comme pris.</p></div>
+      <div class="actions"><button class="main" data-act="nav" data-to="list">Voir ma liste de courses</button><button class="ghost" data-act="wagain">Proposer une autre recette</button><button class="ghost" data-act="nav" data-to="planning">Voir le planning</button></div>`;
+  }
+  return `${stepsHTML()}${W.step < 4 && W.msg && W.step === 1 ? `<div class="banner">${esc(W.msg)}</div>` : ''}${body}`;
+}
+
+function viewPlanning(){
+  const libres = SLOTS.reduce((n, s) => n + COURSES.filter(k => !SLOTS_DOCS['s' + s + '-' + k]).length, 0);
+  const cards = SLOTS.map(s => {
+    const rows = COURSES.map(k => {
+      const id = 's' + s + '-' + k;
+      const d = SLOTS_DOCS[id];
+      const cell = d
+        ? `<div class="taken"><b>${esc(d.name)}</b>${d.lien ? ` <a class="rlink" target="_blank" rel="noopener" href="${esc(d.lien)}">recette</a>` : ''}<div class="who-b">proposé par ${esc(d.by)} · ${(d.ing || []).length} ingrédient(s)</div>${d.by === me ? `<button class="link" data-act="unslot" data-doc="${esc(id)}">Retirer ma proposition</button>` : ''}</div>`
+        : `<div class="free">Libre <button class="ghost" data-act="wplace" data-slot="${s}" data-type="${k}">Proposer ici</button></div>`;
+      return `<div class="crow"><span class="ck">${LABEL[k]}</span><div>${cell}</div></div>`;
+    }).join('');
+    return `<div class="card meal"><h3>${esc(NAMES[s])}${WHEN[s] ? ` <span class="tag">${WHEN[s]}</span>` : ''}</h3>${rows}</div>`;
+  }).join('');
+  return `<p class="hint-h">${libres} créneau(x) libre(s) sur 18.</p><div class="plan">${cards}</div>`;
+}
+
+function viewList(){
+  const mine = rowsOf(me);
+  const items = aggregate(mine);
+  const dm = doneMap();
+  const rowFn = it => {
+    const done = !!dm[it.key];
+    const missing = !it.raws.length;
+    return `<label class="mrow${done ? ' ok' : ''}"><input type="checkbox" data-done="${esc(it.key)}"${done ? ' checked' : ''}><span class="nm">${esc(labelOf(it))}</span>${missing ? `<input type="text" class="qin" data-qfix="${esc(it.key)}" placeholder="Quantité">` : ''}<span class="src">${esc(it.src.join(', '))}</span></label>`;
+  };
+  const extras = Object.keys(EXTRAS_DOCS).filter(id => EXTRAS_DOCS[id].by === me);
+  const extrasHTML = extras.length
+    ? `<ul class="plain">${extras.map(id => `<li>${esc(EXTRAS_DOCS[id].name)}${EXTRAS_DOCS[id].q ? ' · ' + esc(EXTRAS_DOCS[id].q) : ''} ${esc(EXTRAS_DOCS[id].u || '')} <button class="link" data-act="xdel" data-doc="${esc(id)}">retirer</button></li>`).join('')}</ul>`
+    : '<p class="when">Aucun article en plus.</p>';
+  const others = PEOPLE.filter(p => p !== me).map(p => {
+    const its = aggregate(rowsOf(p));
+    return `<div class="card"><h3>${esc(p)} <span class="when">${its.length} article(s)</span></h3>${its.length ? `<ul class="plain">${its.map(it => `<li>${esc(labelOf(it))}</li>`).join('')}</ul>` : '<p class="when">Rien pour l\'instant.</p>'}</div>`;
+  }).join('');
+  return `<div class="card">
+      <h2>Ma liste de courses</h2>
+      <p class="hint-h">Elle se génère à partir de tes propositions. Cocher un article le barre sur ce téléphone ou cet ordinateur.</p>
+      ${items.length ? byRayon(items, rowFn) : '<p class="when">Tu n\'as encore rien proposé. Commence par « Proposer une recette ».</p>'}
+    </div>
+    <div class="card">
+      <h3>Ajouter un article en plus</h3>
+      <p class="hint-h">Pain, boissons, bougies… Il apparaîtra dans ta liste.</p>
+      <div class="addfree"><input type="text" id="xn" class="wide" placeholder="Article (ex : pain)"><input type="text" id="xq" class="sm" placeholder="Qté"><input type="text" id="xu" class="sm" placeholder="Unité"><button class="ghost" data-act="xadd">Ajouter</button></div>
+      <div style="margin-top:10px">${extrasHTML}</div>
+    </div>
+    <h2 style="margin-top:22px">Les listes des autres</h2>
+    <div class="two">${others}</div>`;
+}
+
+// ---------- Événements ----------
+function startWizard(){ W = newW(); VIEW = 'propose'; render(); }
+
+document.addEventListener('click', e => {
+  const b = e.target.closest('button[data-act]');
+  if (!b) return;
+  const d = b.dataset, act = d.act;
+  if (act === 'who') { setMe(d.name); render(); return; }
+  if (act === 'chg-who') { setMe(''); VIEW = 'home'; render(); return; }
+  if (act === 'nav') {
+    if (d.to === 'propose') { startWizard(); return; }
+    VIEW = d.to; render(); return;
+  }
+  if (act === 'wtype') { W.type = d.type; render(); return; }
+  if (act === 'wpick') {
+    const r = BY[d.id];
+    W.recipeId = r.id; W.name = r.n; W.free = false; W.type = r.t;
+    W.ing = scaled(r.i, W.people);
+    W.msg = '';
+    W.step = W.slot ? 3 : 2;
+    render(); return;
+  }
+  if (act === 'wfree') {
+    const v = W.query.trim();
+    if (!v) return;
+    W.recipeId = ''; W.name = v; W.free = true; W.ing = []; W.msg = '';
+    W.step = W.slot ? 3 : 2;
+    render(); return;
+  }
+  if (act === 'wslot') { W.slot = +d.slot; W.step = 3; W.msg = ''; render(); return; }
+  if (act === 'wback') {
+    if (W.step === 3) W.step = W.preset ? 1 : 2;
+    else if (W.step === 2) W.step = 1;
+    W.msg = ''; render(); return;
+  }
+  if (act === 'wadd') { W.ing.push({q: '', u: '', n: ''}); render(); return; }
+  if (act === 'wrm') { W.ing.splice(+d.idx, 1); render(); return; }
+  if (act === 'wsubmit') {
+    if (!W.ing.some(r => (r.n || '').trim()) && !W.name.trim()) { W.msg = 'Ajoute au moins un ingrédient.'; render(); return; }
+    saveProposal(); return;
+  }
+  if (act === 'wagain') { startWizard(); return; }
+  if (act === 'wplace') {
+    W = newW(); W.type = d.type; W.slot = +d.slot; W.preset = true; W.step = 1; VIEW = 'propose'; render(); return;
+  }
+  if (act === 'unslot') { unslot(d.doc); return; }
+  if (act === 'xadd') {
+    const n = ($('xn')?.value || '').trim();
+    if (!n) return;
+    addExtra(n, ($('xq')?.value || '').trim(), ($('xu')?.value || '').trim());
+    return;
+  }
+  if (act === 'xdel') { delExtra(d.doc); return; }
+});
+
+document.addEventListener('input', e => {
+  const t = e.target, d = t.dataset;
+  if (d.f === 'wquery') {
+    W.query = t.value;
+    const r = $('wres');
+    if (r) r.innerHTML = resultsHTML();
+    return;
+  }
+  if (d.f === 'wrow') { W.ing[+d.idx][d.w] = t.value; return; }
+  if (d.f === 'wname') { W.name = t.value; return; }
+});
+
+document.addEventListener('change', e => {
+  const t = e.target, d = t.dataset;
+  if (d.f === 'wpeople') {
+    const n = parseInt(t.value, 10);
+    if (!(n > 0)) { t.value = W.people; return; }
+    const f = n / W.people;
+    W.ing.forEach(r => { const x = num(r.q); if (r.q !== '' && !isNaN(x)) r.q = fmt(x * f); });
+    W.people = n;
+    render(); return;
+  }
+  if (d.done) {
+    setDone(d.done, t.checked);
+    const row = t.closest('.mrow');
+    if (row) row.classList.toggle('ok', t.checked);
+    return;
+  }
+  if (d.qfix) {
+    if (t.value.trim()) setQty(d.qfix, t.value.trim());
+    return;
+  }
+});
+
+document.addEventListener('keydown', e => {
+  if (e.key === 'Enter' && e.target.id === 'xn') {
+    const n = e.target.value.trim();
+    if (n) addExtra(n, ($('xq')?.value || '').trim(), ($('xu')?.value || '').trim());
+  }
+});
+
+// Décor de Noël : guirlande et neige
+(() => {
+  const g = document.getElementById('garland');
+  const C = ['#d7263d','#f4b400','#2e8b57','#3a7bd5','#e96f92'];
+  const n = 22;
+  for (let i = 0; i < n; i++) {
+    const x = (i + 0.5) / n;
+    const b = document.createElement('span');
+    b.className = 'bulb';
+    b.style.left = (x * 100) + '%';
+    b.style.top = (8 + 9 * Math.sin(Math.PI * x)) + 'px';
+    b.style.background = C[i % C.length];
+    b.style.animationDelay = (-(i * 0.37) % 1.8) + 's';
+    b.style.marginLeft = '-5px';
+    g.appendChild(b);
+  }
+  const s = document.getElementById('snow');
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    for (let i = 0; i < 36; i++) {
+      const f = document.createElement('span');
+      f.className = 'flake';
+      f.textContent = '\u2744';
+      f.style.left = (Math.random() * 100) + '%';
+      f.style.animationDuration = (12 + Math.random() * 16) + 's';
+      f.style.animationDelay = (-Math.random() * 20) + 's';
+      f.style.fontSize = (8 + Math.random() * 12) + 'px';
+      f.style.opacity = String(0.5 + Math.random() * 0.5);
+      s.appendChild(f);
+    }
+  }
+})();
+
+render();
+load();
+</script>
+</body>
+</html>
